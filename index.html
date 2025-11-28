@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Login</title>
+  <style>
+    body {
+      background: #f2f2f2;
+      font-family: Arial;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    #box {
+      background: white;
+      padding: 30px;
+      width: 300px;
+      border-radius: 8px;
+      box-shadow: 0 0 10px #ccc;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      margin-top: 10px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+
+    button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 15px;
+      background: #007bff;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #005fcc;
+    }
+
+    #erro {
+      color: red;
+      margin-top: 10px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+<div id="box">
+  <h2>Login</h2>
+
+  <input id="email" placeholder="Email" type="email">
+  <input id="senha" placeholder="Senha" type="password">
+
+  <button onclick="login()">Entrar</button>
+
+  <div id="erro">Login inválido!</div>
+</div>
+
+<script>
+  async function login() {
+    const email = document.getElementById("email").value;
+    const senha = document.getElementById("senha").value;
+    
+    try {
+      // Faz a requisição para a API
+      const response = await fetch("http://localhost:3000/login", {
+        method: "GET",
+        headers: { "Content-Type": "application/json" }
+      });
+      
+      if (!response.ok) {
+        throw new Error("Erro ao acessar a API");
+      }
+      
+      const data = await response.json();
+  
+      // Verifica as credenciais com base nos dados da API
+      if (data && data.email === email && data.senha === senha) {
+        // Salva os dados no localStorage
+        localStorage.setItem("token", data.token || "token_gerado");
+        localStorage.setItem("perfilData", JSON.stringify({
+          login: {
+            token: data.token || "token_gerado",
+            user: {
+              nome: data.nome || "Usuário",
+              email: data.email
+              
+            }
+          }
+        }));
+        
+        // Redireciona para a página de perfil
+        window.location.href = "perfil.html";
+      } else {
+        // Mostra mensagem de erro
+        document.getElementById("erro").style.display = "block";
+      }
+      
+    } catch (error) {
+      console.error("Erro:", error);
+      document.getElementById("erro").style.display = "block";
+      document.getElementById("erro").textContent = "Erro ao tentar fazer login. Tente novamente.";
+    }
+  }
+</script>
+
+</body>
+</html>

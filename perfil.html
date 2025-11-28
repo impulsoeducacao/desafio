@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Perfil</title>
+  <style>
+    body {
+      font-family: Arial;
+      margin: 0;
+      padding: 20px;
+      background: #f7f7f7;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      box-sizing: border-box;
+    }
+
+    #card {
+      background: white;
+      padding: 30px;
+      width: 350px;
+      border-radius: 8px;
+      box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+      margin: 20px 0;
+    }
+
+    img {
+      width: 120px;
+      border-radius: 50%;
+    }
+
+    button {
+      margin-top: 20px;
+      padding: 10px;
+      background: crimson;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: darkred;
+    }
+  </style>
+</head>
+<body>
+
+<div id="card">
+  <h2>Perfil do Usuário</h2>
+
+  <img id="foto" src="">
+  <p><strong>Nome:</strong> <span id="nome"></span></p>
+  <p><strong>Idade:</strong> <span id="idade"></span></p>
+
+  <hr>
+
+  <p><strong>Rua:</strong> <span id="rua"></span></p>
+  <p><strong>Bairro:</strong> <span id="bairro"></span></p>
+  <p><strong>Cidade:</strong> <span id="cidade"></span></p>
+
+  <hr>
+
+  <p><strong>Escola:</strong> <span id="escola"></span></p>
+  <p><strong>Ano letivo:</strong> <span id="ano"></span></p>
+
+  <button onclick="logout()">Sair</button>
+</div>
+
+<script>
+  // Verificar token
+  const token = localStorage.getItem("token");
+
+  if (!token) {
+    window.location.href = "index.html";
+  }
+  console.log(localStorage);
+  // URLs base da API
+  const API_URL = 'http://localhost:3000';
+  
+  // Função para buscar dados da API
+  async function fetchData(endpoint) {
+    try {
+      const response = await fetch(`${API_URL}${endpoint}`);
+      if (!response.ok) throw new Error('Erro ao carregar dados');
+      return await response.json();
+    } catch (error) {
+      console.error(`Erro ao buscar ${endpoint}:`, error);
+      return null;
+    }
+  }
+
+  // Carregar e exibir os dados do perfil
+  async function carregarDadosPerfil() {
+    try {
+      // Buscar dados dos endpoints em paralelo
+      const [perfil, endereco, escolaridade] = await Promise.all([
+        fetchData('/perfil'),
+        fetchData('/endereco'),
+        fetchData('/escolaridade')
+      ]);
+
+      // Atualizar os campos do perfil
+      if (perfil) {
+        document.getElementById("foto").src = perfil.imagem || 'https://via.placeholder.com/120';
+        document.getElementById("nome").textContent = perfil.nome || 'Não informado';
+        document.getElementById("idade").textContent = perfil.idade ? `${perfil.idade} anos` : 'Não informada';
+      }
+
+      // Atualizar endereço
+      if (endereco) {
+        document.getElementById("rua").textContent = endereco.rua || 'Não informada';
+        document.getElementById("bairro").textContent = endereco.bairro || 'Não informado';
+        document.getElementById("cidade").textContent = endereco.cidade || 'Não informada';
+      }
+
+      // Atualizar escolaridade
+      if (escolaridade) {
+        document.getElementById("escola").textContent = escolaridade.escola || 'Não informada';
+        document.getElementById("ano").textContent = escolaridade.ano_letivo || 'Não informado';
+      }
+
+    } catch (error) {
+      console.error('Erro ao carregar dados do perfil:', error);
+      alert('Erro ao carregar os dados do perfil. Tente novamente mais tarde.');
+    }
+  }
+
+  // Iniciar carregamento dos dados
+  carregarDadosPerfil();
+
+  function logout() {
+    localStorage.removeItem("token");
+    localStorage.removeItem("perfilData");
+    window.location.href = "index.html";
+  }
+</script>
+
+</body>
+</html>
